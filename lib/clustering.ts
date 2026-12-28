@@ -286,12 +286,12 @@ export async function findBestCluster(
     `
     SELECT
       c.id AS cluster_id,
-      1 - (c.centroid <=> $1::vector) AS similarity,
+      1 - (c.centroid::halfvec(1536) <=> $1::halfvec(1536)) AS similarity,
       c.member_count AS size,
       c.last_member_at
     FROM clusters c
     WHERE c.centroid IS NOT NULL
-    ORDER BY c.centroid <=> $1::vector
+    ORDER BY c.centroid::halfvec(1536) <=> $1::halfvec(1536)
     LIMIT 8
   `,
     [embedding],
