@@ -29,20 +29,16 @@ export default async function CategoriesPage() {
     description,
     color,
   }));
-  const categoryStreams = await Promise.all(
-    CATEGORIES.map(async (category) => {
-      const clusters = await getRiverData({
-        view: "top",
-        category: category.slug,
-        limit: 6,
-      });
-
-      return {
-        slug: category.slug,
-        clusters,
-      };
-    }),
-  );
+  // One at a time: six at once overload the database and hit its 3s limit.
+  const categoryStreams = [];
+  for (const category of CATEGORIES) {
+    const clusters = await getRiverData({
+      view: "top",
+      category: category.slug,
+      limit: 6,
+    });
+    categoryStreams.push({ slug: category.slug, clusters });
+  }
 
   return (
     <div className="w-full pt-1 sm:pt-1.5 pb-10">

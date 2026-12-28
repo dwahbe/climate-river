@@ -57,14 +57,14 @@ async function semanticSearch(
   const embStr = JSON.stringify(embedding);
   const { rows } = await query<SearchResult>(
     `SELECT ${SEARCH_FIELDS},
-       1 - (a.embedding <=> $1::vector) as score
+       1 - (a.embedding::halfvec(1536) <=> $1::halfvec(1536)) as score
      FROM articles a
      LEFT JOIN sources s ON s.id = a.source_id
      WHERE a.embedding IS NOT NULL
-       AND 1 - (a.embedding <=> $1::vector) > 0.3
+       AND 1 - (a.embedding::halfvec(1536) <=> $1::halfvec(1536)) > 0.3
      ${EXCLUDE_AGGREGATORS}
      ${ENGLISH_OR_UNKNOWN}
-     ORDER BY a.embedding <=> $1::vector
+     ORDER BY a.embedding::halfvec(1536) <=> $1::halfvec(1536)
      LIMIT $2`,
     [embStr, limit],
   );

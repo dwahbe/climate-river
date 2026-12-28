@@ -11,7 +11,7 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 
 export async function getLastUpdatedDate(): Promise<string | null> {
   "use cache";
-  cacheLife({ revalidate: 60 });
+  cacheLife({ revalidate: 300 });
 
   try {
     const latest = await DB.query<LastUpdatedRow>(`

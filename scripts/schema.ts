@@ -196,8 +196,8 @@ export async function run() {
     `alter table clusters add column if not exists centroid_updated_at timestamptz;`,
   );
   await query(`
-    create index if not exists idx_clusters_centroid_hnsw
-      on clusters using hnsw (centroid vector_cosine_ops);
+    create index if not exists idx_clusters_centroid_halfvec_hnsw
+      on clusters using hnsw ((centroid::halfvec(1536)) halfvec_cosine_ops);
   `);
   // One-shot backfill for pre-v2 rows (only fills NULL centroids; incremental
   // maintenance owns them afterwards).
@@ -985,8 +985,8 @@ export async function run() {
 
   // --- HNSW index for fast vector similarity search --------------------------
   await query(`
-    CREATE INDEX IF NOT EXISTS idx_articles_embedding_hnsw
-      ON articles USING hnsw (embedding vector_cosine_ops)
+    CREATE INDEX IF NOT EXISTS idx_articles_embedding_halfvec_hnsw
+      ON articles USING hnsw ((embedding::halfvec(1536)) halfvec_cosine_ops)
       WITH (m = 16, ef_construction = 64);
   `);
 
