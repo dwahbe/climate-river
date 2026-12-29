@@ -82,6 +82,7 @@ Embeddings come from `EMBEDDING_MODEL_ID` in `lib/clustering.ts` (`openai/text-e
 - **jsdom pinned to 22.1.0**: 23+ pulls ESM-only transitives that throw `ERR_REQUIRE_ESM` on Vercel's Lambda runtime (it disables `require(esm)`), breaking every prefetch/reader call. Don't bump without verifying production prefetch.
 - **jsdom selector shim required for Defuddle**: jsdom's selector engine (nwsapi) can't parse some Defuddle cleanup selectors (`header:not(:has(p + p))…`); an unshimmed throw makes Defuddle return the whole `<body>` (site chrome) as "content". `installSelectorCompat` from `lib/domSelectorCompat.ts` must be applied to every JSDOM instance handed to Defuddle; the reader's link-density gate (`blocked` over 50% link text) is the backstop.
 - Build must use webpack (see Commands); dev Turbopack is fine.
+- **Bun 1.5+**: `bun run format` is `bun fmt` (Prettier-compatible defaults, no Prettier install), which needs Bun 1.5 or newer locally. Vercel installs with Bun 1.5.0 via `installCommand` in `vercel.json`; functions still run on Node 26.
 - Source weights are integer 1–10 (`config/sourceTiers.ts`); `UNKNOWN_SOURCE_WEIGHT = 2` is the only fallback for unknown sources (web-discovered sources too — the old flat 4 let "Trend Hunter" lead clusters). Feeds are disabled by prefixing `feed_url` with `disabled://` (ingest only fetches `http%`), not deleted.
 - Homepage freshness comes from the RPC's read-time decay (ISR 5min), not rescore cadence — don't "fix" staleness by adding rescore runs.
 
